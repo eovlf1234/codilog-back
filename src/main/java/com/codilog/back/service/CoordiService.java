@@ -52,14 +52,7 @@ public class CoordiService {
 
                 if(!image.isEmpty()) {
 
-                    String imageUrl = fileStorageService.save(image);
-
-                    CoordiImage coordiImage = CoordiImage.builder()
-                            .imageUrl(imageUrl)
-                            .imageOrder(order++)
-                            .build();
-
-                    coordi.addImage(coordiImage);
+                    coordi.addImage(createCoordiImage(image, order++));
                 }
             }
         }
@@ -204,7 +197,7 @@ public class CoordiService {
 
                 if(deletedImages.contains(imageUrl)) {
                     // 파일에서 삭제
-                    fileStorageService.delete(imageUrl);
+                    fileStorageService.delete(image.getPublicId());
                     // db에서 삭제
                     coordiImageRepository.delete(image);
                     // coordiImages 리스트에서 삭제
@@ -226,18 +219,14 @@ public class CoordiService {
             for(MultipartFile image : images) {
 
                 if(!image.isEmpty()) {
-                    String imageUrl = fileStorageService.save(image);
-
-                    CoordiImage coordiImage = CoordiImage.builder()
-                            .coordi(coordi)
-                            .imageUrl(imageUrl)
-                            .imageOrder(order++)
-                            .build();
+                    CoordiImage coordiImage = createCoordiImage(image, order++);
+                    coordiImage.setCoordi(coordi);
 
                     coordiImageRepository.save(coordiImage);
                 }
             }
         }
+
     }
 
     // 게시글 삭제
@@ -246,8 +235,7 @@ public class CoordiService {
         // 이미지 삭제
         List<CoordiImage> coordiImages = coordiImageRepository.findByCoordi_idOrderByImageOrderAsc(coordiId);
         for(CoordiImage coordiImage: coordiImages) {
-            String imageUrl = coordiImage.getImageUrl();
-            fileStorageService.delete(imageUrl);
+            fileStorageService.delete(coordiImage.getPublicId());
         }
         // 파일에서 삭제
         coordiRepository.deleteByUser_idAndId(userId, coordiId);
@@ -295,9 +283,9 @@ public class CoordiService {
     // 회원탈퇴 시 모든 게시글 삭제
     public void deleteCoordis(Long userId) {
         // 서버 이미지 삭제
-        List<String> imageUrls = coordiImageRepository.findImageUrlsByUserId(userId);
-        for(String imageUrl : imageUrls) {
-            fileStorageService.delete(imageUrl);
+        List<String> publicIds = coordiImageRepository.findPublicIdsByUserId(userId);
+        for(String publicId : publicIds) {
+            fileStorageService.delete(publicId);
         }
         // 게시글 삭제
         coordiRepository.deleteByUser_id(userId);
@@ -307,5 +295,17 @@ public class CoordiService {
     public void decreaseLikeAndCommentCount(Long userId) {
         coordiRepository.decreaseLikeCountBeforeWithdraw(userId);
         coordiRepository.decreaseCommentCountBeforeWithdraw(userId);
+    }
+
+    // 이미지 업로드 및 엔티티 생성
+    private CoordiImage createCoordiImage(MultipartFile image, int order) throws IOException {
+
+        FileStorageService.UploadedImage uploadedImage = fileStorageService.save(image);
+
+        return CoordiImage.builder()
+                .imageUrl(uploadedImage.imageUrl())
+                .publicId(uploadedImage.publicId())
+                .imageOrder(order)
+                .build();
     }
 }

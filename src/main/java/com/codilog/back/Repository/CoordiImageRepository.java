@@ -12,10 +12,10 @@ public interface CoordiImageRepository extends JpaRepository<CoordiImage, Long> 
     List<CoordiImage> findByCoordi_idOrderByImageOrderAsc(Long coordiId);
     // 유저id에 해당하는 이미지이름
     @Query(value = """
-            SELECT imageUrl
+            SELECT ci.publicId
               FROM CoordiImage ci
              WHERE ci.coordi.user.id = :UserId
            """)
-    List<String> findImageUrlsByUserId(@Param("UserId") Long UserId);
+    List<String> findPublicIdsByUserId(@Param("UserId") Long UserId);
 
 }

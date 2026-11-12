@@ -1,52 +1,56 @@
 package com.codilog.back.service;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.UUID;
+import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class FileStorageService {
 
-    private final String uploadPath = "D:/workspace/codilog-back/uploads/";
+    private final Cloudinary cloudinary;
 
-    public String save(MultipartFile file) throws IOException {
+    // 이미지 업로드
+    public UploadedImage save(MultipartFile file) throws IOException {
+        Map uploadResult = cloudinary.uploader().upload(
+                file.getBytes(),
+                ObjectUtils.asMap(
+                        "folder", "codilog",
+                        "resource_type", "image"
+                )
+        );
 
-        File folder = new File(uploadPath);
+        String imageUrl = (String) uploadResult.get("secure_url");
+        String publicId = (String) uploadResult.get("public_id");
 
-        if(!folder.exists()) {
-            folder.mkdirs();
-        }
-
-        String originalName = file.getOriginalFilename();
-
-        String extension = "";
-
-        if(originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(originalName.lastIndexOf("."));
-        }
-
-        String savedName = UUID.randomUUID() + extension;
-
-        file.transferTo(new File(uploadPath + savedName));
-
-        return "/uploads/" + savedName;
-
+        return new UploadedImage(imageUrl, publicId);
     }
 
-    public void delete(String imageUrl) {
+    // 이미지 삭제
+    public void delete(String publicId) {
+
+        if(publicId == null || publicId.isBlank()) {
+            return;
+        }
+
         try {
-            Path path = Paths.get(uploadPath, imageUrl.replace("/uploads/", ""));
-
-            Files.deleteIfExists(path);
-
-        } catch (IOException e) {
-            throw new RuntimeException("파일 삭제 실패", e);
+            cloudinary.uploader().destroy(
+                    publicId,
+                    ObjectUtils.asMap("invalidate", true)
+            );
+        } catch(IOException e) {
+            throw new RuntimeException("Cloudinary 이미지 삭제 실패", e);
         }
     }
+
+    // 업로드 결과
+    public record UploadedImage(String imageUrl, String publicId) {
+
+    }
+
 }

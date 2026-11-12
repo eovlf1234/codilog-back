@@ -25,14 +25,18 @@ public class CoordiImage {
     @Column(nullable = false)
     private String imageUrl;
 
+    @Column(name="public_id")
+    private String publicId;
+
     // 이미지 순서
     @Column(nullable = false)
     private Integer imageOrder;
 
     @Builder
-    public CoordiImage(Coordi coordi, String imageUrl, Integer imageOrder) {
+    public CoordiImage(Coordi coordi, String imageUrl, String publicId, Integer imageOrder) {
         this.coordi = coordi;
         this.imageUrl = imageUrl;
+        this.publicId = publicId;
         this.imageOrder = imageOrder;
     }
 
