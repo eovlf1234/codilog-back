@@ -29,7 +29,7 @@ public class CoordiController {
         coordiService.createCoordi(userId,content,images);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(true, "새로운 글을 생성하였습니다.", null));
+                .body(new ApiResponse<>(true, "게시글이 작성되었습니다.", null));
     }
 
     // 코디 게시글 리스트
@@ -84,7 +84,7 @@ public class CoordiController {
 
         coordiService.modifyCoordi(userId, coordiId, content, deletedImages, images);
 
-        return ResponseEntity.ok(new ApiResponse<>(true, "게시글 수정 완료", null));
+        return ResponseEntity.ok(new ApiResponse<>(true, "게시글이 수정되었습니다.", null));
     }
 
     // 게시글 삭제
@@ -94,7 +94,7 @@ public class CoordiController {
 
         coordiService.deleteCoordi(userId, coordiId);
 
-        return ResponseEntity.ok(new ApiResponse<>(true, "게시글 삭제", null));
+        return ResponseEntity.ok(new ApiResponse<>(true, "게시글이 삭제되었습니다.", null));
     }
 
     // 좋아요 누른 게시글 조회

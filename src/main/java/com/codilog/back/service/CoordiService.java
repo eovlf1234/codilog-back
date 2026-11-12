@@ -37,101 +37,118 @@ public class CoordiService {
     @Transactional
     public void createCoordi (Long userId, String content, List<MultipartFile> images) throws IOException {
 
-        User user = userRepository.getReferenceById(userId);
+        try {
+            User user = userRepository.getReferenceById(userId);
 
-        Coordi coordi = Coordi.builder()
-                .user(user)
-                .content(content)
-                .build();
+            Coordi coordi = Coordi.builder()
+                    .user(user)
+                    .content(content)
+                    .build();
 
+            if(images != null) {
+                int order = 0;
 
-        if(images != null) {
-            int order = 0;
+                for(MultipartFile image : images) {
 
-            for(MultipartFile image : images) {
+                    if(!image.isEmpty()) {
 
-                if(!image.isEmpty()) {
-
-                    coordi.addImage(createCoordiImage(image, order++));
+                        coordi.addImage(createCoordiImage(image, order++));
+                    }
                 }
             }
+
+            coordiRepository.save(coordi);
+
+        } catch(Exception e) {
+            throw new CustomException("게시글을 작성하는데 실패하였습니다.");
         }
 
-        coordiRepository.save(coordi);
     }
 
     // 코디 게시글 리스트 조회
     @Transactional(readOnly = true)
     public PageResponseDTO<CoordiResponseDTO> getCoordis(Long userId, int page) {
 
-        Pageable pageable = PageRequest.of(page, 5);
+        try {
+            Pageable pageable = PageRequest.of(page, 5);
 
-        // 게시글
-        Page<Coordi> coordis = coordiRepository.findAllByOrderByCreatedAtDesc(pageable);
+            // 게시글
+            Page<Coordi> coordis = coordiRepository.findAllByOrderByCreatedAtDesc(pageable);
 
 
-        return new PageResponseDTO<>(
-                coordis.getContent().stream()
-                        .map(coordi -> new CoordiResponseDTO(
-                                coordi.getId(),
-                                coordi.getUser().getNickname(),
-                                coordi.getContent(),
-                                coordi.getCreatedAt(),
-                                coordi.getUpdatedAt(),
-                                coordiLikeRepository.existsByUserIdAndCoordiId(userId, coordi.getId()), // 좋아요 여부
-                                coordi.getLikeCount(),
-                                coordi.getCommentCount(),
-                                coordi.getImages()
-                                        .stream()
-                                        .map(CoordiImage::getImageUrl)
-                                        .toList()
-                                ))
-                        .toList(),
-                coordis.getNumber(),
-                coordis.getSize(),
-                coordis.getTotalElements(),
-                coordis.getTotalPages(),
-                coordis.isLast(),
-                coordis.isFirst()
-        );
+            return new PageResponseDTO<>(
+                    coordis.getContent().stream()
+                            .map(coordi -> new CoordiResponseDTO(
+                                    coordi.getId(),
+                                    coordi.getUser().getNickname(),
+                                    coordi.getContent(),
+                                    coordi.getCreatedAt(),
+                                    coordi.getUpdatedAt(),
+                                    coordiLikeRepository.existsByUserIdAndCoordiId(userId, coordi.getId()), // 좋아요 여부
+                                    coordi.getLikeCount(),
+                                    coordi.getCommentCount(),
+                                    coordi.getImages()
+                                            .stream()
+                                            .map(CoordiImage::getImageUrl)
+                                            .toList()
+                            ))
+                            .toList(),
+                    coordis.getNumber(),
+                    coordis.getSize(),
+                    coordis.getTotalElements(),
+                    coordis.getTotalPages(),
+                    coordis.isLast(),
+                    coordis.isFirst()
+            );
+
+        } catch(Exception e) {
+            throw new CustomException("게시글을 불러오는데 실패하였습니다.");
+        }
     }
 
     // 내 코디 게시글 리스트 조회(마이페이지)
     @Transactional(readOnly = true)
     public PageResponseDTO<CoordiResponseDTO> getMyCoordis(Long userId, int page, CoordiSort coordiSort) {
 
-        Pageable pageable = PageRequest.of(page, 5);
+        try {
+            Pageable pageable = PageRequest.of(page, 5);
 
-        Page<Coordi> coordis = switch (coordiSort) {
-            case LATEST -> coordiRepository.findByUser_IdOrderByCreatedAtDesc(userId, pageable);
-            case OLDEST -> coordiRepository.findByUser_IdOrderByCreatedAtAsc(userId, pageable);
-            default -> throw new IllegalArgumentException("지원하지 않는 정렬 기준입니다." + coordiSort);
-        };
+            Page<Coordi> coordis = switch (coordiSort) {
+                case LATEST -> coordiRepository.findByUser_IdOrderByCreatedAtDesc(userId, pageable);
+                case OLDEST -> coordiRepository.findByUser_IdOrderByCreatedAtAsc(userId, pageable);
+                default -> throw new IllegalArgumentException("지원하지 않는 정렬 기준입니다." + coordiSort);
+            };
 
-        return new PageResponseDTO<>(
-                coordis.getContent().stream()
-                        .map(coordi -> new CoordiResponseDTO(
-                                coordi.getId(),
-                                coordi.getUser().getNickname(),
-                                coordi.getContent(),
-                                coordi.getCreatedAt(),
-                                coordi.getUpdatedAt(),
-                                coordiLikeRepository.existsByUserIdAndCoordiId(userId, coordi.getId()), // 좋아요 여부
-                                coordi.getLikeCount(),
-                                coordi.getCommentCount(),
-                                coordi.getImages()
-                                        .stream()
-                                        .map(CoordiImage::getImageUrl)
-                                        .toList()
-                        ))
-                        .toList(),
-                coordis.getNumber(),
-                coordis.getSize(),
-                coordis.getTotalElements(),
-                coordis.getTotalPages(),
-                coordis.isLast(),
-                coordis.isFirst()
-        );
+            return new PageResponseDTO<>(
+                    coordis.getContent().stream()
+                            .map(coordi -> new CoordiResponseDTO(
+                                    coordi.getId(),
+                                    coordi.getUser().getNickname(),
+                                    coordi.getContent(),
+                                    coordi.getCreatedAt(),
+                                    coordi.getUpdatedAt(),
+                                    coordiLikeRepository.existsByUserIdAndCoordiId(userId, coordi.getId()), // 좋아요 여부
+                                    coordi.getLikeCount(),
+                                    coordi.getCommentCount(),
+                                    coordi.getImages()
+                                            .stream()
+                                            .map(CoordiImage::getImageUrl)
+                                            .toList()
+                            ))
+                            .toList(),
+                    coordis.getNumber(),
+                    coordis.getSize(),
+                    coordis.getTotalElements(),
+                    coordis.getTotalPages(),
+                    coordis.isLast(),
+                    coordis.isFirst()
+            );
+
+        } catch(Exception e) {
+            throw new CustomException("게시글을 불러오는데 실패하였습니다.");
+        }
+
+
     }
 
     // 좋아요 처리(좋아요 누를 시)
@@ -184,100 +201,118 @@ public class CoordiService {
     // 게시물 수정
     @Transactional
     public void modifyCoordi(Long userId, Long coordiId, String content, List<String> deletedImages, List<MultipartFile> images) throws IOException {
-        Coordi coordi = coordiRepository.findByUser_idAndId(userId, coordiId);
 
-        coordi.updateContent(content);
+        try {
+            Coordi coordi = coordiRepository.findByUser_idAndId(userId, coordiId);
 
-        List<CoordiImage> coordiImages = coordiImageRepository.findByCoordi_idOrderByImageOrderAsc(coordiId);
+            coordi.updateContent(content);
 
-        // 이미지 삭제 및 정렬
-        if(deletedImages != null) {
-            coordiImages.removeIf(image -> {
-                String imageUrl = image.getImageUrl();
+            List<CoordiImage> coordiImages = coordiImageRepository.findByCoordi_idOrderByImageOrderAsc(coordiId);
 
-                if(deletedImages.contains(imageUrl)) {
-                    // 파일에서 삭제
-                    fileStorageService.delete(image.getPublicId());
-                    // db에서 삭제
-                    coordiImageRepository.delete(image);
-                    // coordiImages 리스트에서 삭제
-                    return true;
-                }
+            // 이미지 삭제 및 정렬
+            if(deletedImages != null) {
+                coordiImages.removeIf(image -> {
+                    String imageUrl = image.getImageUrl();
 
-                return false;
-            });
+                    if(deletedImages.contains(imageUrl)) {
+                        // 파일에서 삭제
+                        fileStorageService.delete(image.getPublicId());
+                        // db에서 삭제
+                        coordiImageRepository.delete(image);
+                        // coordiImages 리스트에서 삭제
+                        return true;
+                    }
 
-            for(int i = 0; i < coordiImages.size(); i++) {
-                coordiImages.get(i).updateImageOrder(i);
-            }
-        }
+                    return false;
+                });
 
-        // 새 이미지 추가
-        if(images != null) {
-            int order = coordiImages.size();
-
-            for(MultipartFile image : images) {
-
-                if(!image.isEmpty()) {
-                    CoordiImage coordiImage = createCoordiImage(image, order++);
-                    coordiImage.setCoordi(coordi);
-
-                    coordiImageRepository.save(coordiImage);
+                for(int i = 0; i < coordiImages.size(); i++) {
+                    coordiImages.get(i).updateImageOrder(i);
                 }
             }
+
+            // 새 이미지 추가
+            if(images != null) {
+                int order = coordiImages.size();
+
+                for(MultipartFile image : images) {
+
+                    if(!image.isEmpty()) {
+                        CoordiImage coordiImage = createCoordiImage(image, order++);
+                        coordiImage.setCoordi(coordi);
+
+                        coordiImageRepository.save(coordiImage);
+                    }
+                }
+            }
+
+        } catch(Exception e) {
+            throw new CustomException("게시글 수정에 실패하였습니다.");
         }
+
+
 
     }
 
     // 게시글 삭제
     @Transactional
     public void deleteCoordi(Long userId, Long coordiId) {
-        // 이미지 삭제
-        List<CoordiImage> coordiImages = coordiImageRepository.findByCoordi_idOrderByImageOrderAsc(coordiId);
-        for(CoordiImage coordiImage: coordiImages) {
-            fileStorageService.delete(coordiImage.getPublicId());
+        try {
+            // 이미지 삭제
+            List<CoordiImage> coordiImages = coordiImageRepository.findByCoordi_idOrderByImageOrderAsc(coordiId);
+            for(CoordiImage coordiImage: coordiImages) {
+                fileStorageService.delete(coordiImage.getPublicId());
+            }
+            // 파일에서 삭제
+            coordiRepository.deleteByUser_idAndId(userId, coordiId);
+        } catch(Exception e) {
+            throw new CustomException("게시글 삭제에 실패하였습니다.");
         }
-        // 파일에서 삭제
-        coordiRepository.deleteByUser_idAndId(userId, coordiId);
+
     }
 
     // 내 좋아요 게시글 조회
     @Transactional
     public PageResponseDTO<CoordiResponseDTO> getMyLikeCoordis(Long userId, int page, CoordiSort coordiSort) {
 
-        Pageable pageable = PageRequest.of(page, 5);
+        try {
+            Pageable pageable = PageRequest.of(page, 5);
 
-        Page<Coordi> coordis = switch(coordiSort) {
-            case LATEST -> coordiLikeRepository.findByUserIdOrderByCoordiCreatedAtDesc(userId, pageable);
-            case OLDEST -> coordiLikeRepository.findByUserIdOrderByCoordiCreatedAtAsc(userId, pageable);
-            case LIKE_LATEST -> coordiLikeRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
-            case LIKE_OLDEST -> coordiLikeRepository.findByUserIdOrderByCreatedAtAsc(userId, pageable);
-        };
+            Page<Coordi> coordis = switch(coordiSort) {
+                case LATEST -> coordiLikeRepository.findByUserIdOrderByCoordiCreatedAtDesc(userId, pageable);
+                case OLDEST -> coordiLikeRepository.findByUserIdOrderByCoordiCreatedAtAsc(userId, pageable);
+                case LIKE_LATEST -> coordiLikeRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+                case LIKE_OLDEST -> coordiLikeRepository.findByUserIdOrderByCreatedAtAsc(userId, pageable);
+            };
 
-        return new PageResponseDTO<>(
-                coordis.getContent().stream()
-                        .map(coordi -> new CoordiResponseDTO(
-                                coordi.getId(),
-                                coordi.getUser().getNickname(),
-                                coordi.getContent(),
-                                coordi.getCreatedAt(),
-                                coordi.getUpdatedAt(),
-                                coordiLikeRepository.existsByUserIdAndCoordiId(userId, coordi.getId()), // 좋아요 여부
-                                coordi.getLikeCount(),
-                                coordi.getCommentCount(),
-                                coordi.getImages()
-                                        .stream()
-                                        .map(CoordiImage::getImageUrl)
-                                        .toList()
-                        ))
-                        .toList(),
-                coordis.getNumber(),
-                coordis.getSize(),
-                coordis.getTotalElements(),
-                coordis.getTotalPages(),
-                coordis.isLast(),
-                coordis.isFirst()
-        );
+            return new PageResponseDTO<>(
+                    coordis.getContent().stream()
+                            .map(coordi -> new CoordiResponseDTO(
+                                    coordi.getId(),
+                                    coordi.getUser().getNickname(),
+                                    coordi.getContent(),
+                                    coordi.getCreatedAt(),
+                                    coordi.getUpdatedAt(),
+                                    coordiLikeRepository.existsByUserIdAndCoordiId(userId, coordi.getId()), // 좋아요 여부
+                                    coordi.getLikeCount(),
+                                    coordi.getCommentCount(),
+                                    coordi.getImages()
+                                            .stream()
+                                            .map(CoordiImage::getImageUrl)
+                                            .toList()
+                            ))
+                            .toList(),
+                    coordis.getNumber(),
+                    coordis.getSize(),
+                    coordis.getTotalElements(),
+                    coordis.getTotalPages(),
+                    coordis.isLast(),
+                    coordis.isFirst()
+            );
+
+        } catch(Exception e) {
+            throw new CustomException("게시글을 불러오는데 실패하였습니다.");
+        }
     }
 
     // 회원탈퇴 시 모든 게시글 삭제

@@ -28,29 +28,33 @@ public class CommentService {
     @Transactional(readOnly = true)
     public PageResponseDTO<CoordiCommentResponseDTO> getComment(Long coordiId, int page, CoordiSort coordiSort) {
 
-        Pageable pageable = PageRequest.of(page, 10);
+        try{
+            Pageable pageable = PageRequest.of(page, 10);
 
-        Page<CoordiComment> comments = switch(coordiSort) {
-            case LATEST -> commentRepository.findByCoordiIdOrderByCreatedAtDesc(coordiId, pageable);
-            case OLDEST -> commentRepository.findByCoordiIdOrderByCreatedAtAsc(coordiId, pageable);
-            default -> throw new IllegalArgumentException("지원하지 않는 정렬 기준입니다." + coordiSort);
-        };
+            Page<CoordiComment> comments = switch(coordiSort) {
+                case LATEST -> commentRepository.findByCoordiIdOrderByCreatedAtDesc(coordiId, pageable);
+                case OLDEST -> commentRepository.findByCoordiIdOrderByCreatedAtAsc(coordiId, pageable);
+                default -> throw new IllegalArgumentException("지원하지 않는 정렬 기준입니다." + coordiSort);
+            };
 
-        return new PageResponseDTO<> (
-                comments.getContent().stream()
-                        .map(coordiComment -> new CoordiCommentResponseDTO(
-                                coordiComment.getId(),
-                                coordiComment.getUser().getNickname(),
-                                coordiComment.getContent(),
-                                coordiComment.getCreatedAt()
-                        )).toList(),
-                comments.getNumber(),
-                comments.getSize(),
-                comments.getTotalElements(),
-                comments.getTotalPages(),
-                comments.isLast(),
-                comments.isFirst()
-        );
+            return new PageResponseDTO<> (
+                    comments.getContent().stream()
+                            .map(coordiComment -> new CoordiCommentResponseDTO(
+                                    coordiComment.getId(),
+                                    coordiComment.getUser().getNickname(),
+                                    coordiComment.getContent(),
+                                    coordiComment.getCreatedAt()
+                            )).toList(),
+                    comments.getNumber(),
+                    comments.getSize(),
+                    comments.getTotalElements(),
+                    comments.getTotalPages(),
+                    comments.isLast(),
+                    comments.isFirst()
+            );
+        } catch(Exception e) {
+            throw new CustomException("댓글을 불러오는데 실패하였습니다.");
+        }
     }
 
     // 댓글 작성

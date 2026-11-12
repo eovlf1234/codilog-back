@@ -29,7 +29,7 @@ public class UserController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(true, "회원가입 성공", null));
+                .body(new ApiResponse<>(true, "회원가입이 완료되었습니다.", null));
     }
 
     // 닉네임 여부 조회(회원가입)
@@ -77,7 +77,7 @@ public class UserController {
 
         userService.modifyPassword(userId, password);
 
-        return ResponseEntity.ok(new ApiResponse<>(true, "비밀번호 수정", null));
+        return ResponseEntity.ok(new ApiResponse<>(true, "비밀번호가 변경되었습니다.", null));
     }
 
     // 회원 탈퇴

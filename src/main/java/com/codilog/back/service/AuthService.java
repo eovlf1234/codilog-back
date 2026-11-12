@@ -94,11 +94,15 @@ public class AuthService {
     @Transactional
     public void logout() {
 
-        Long id = (Long) SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getPrincipal();
+        try{
+            Long id = (Long) SecurityContextHolder.getContext()
+                    .getAuthentication()
+                    .getPrincipal();
 
+            refreshTokenRepository.deleteByUser_Id(id);
 
-        refreshTokenRepository.deleteByUser_Id(id);
+        } catch(Exception e) {
+            throw new CustomException("로그아웃에 실패하였습니다.");
+        }
     }
 }
