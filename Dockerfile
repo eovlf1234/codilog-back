@@ -14,7 +14,7 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 
 # Render 무료 인스턴스 메모리 최적화
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC -Dfile.encoding=UTF-8"
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Seoul"
 
 COPY --from=build /app/target/*.jar app.jar
 
