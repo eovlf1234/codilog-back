@@ -49,7 +49,7 @@ public class AuthService {
         RefreshToken refreshTokenEntity = RefreshToken.builder()
                 .user(user)
                 .refreshToken(refreshToken)
-                .expiresAt(LocalDateTime.now().plusDays(7))
+                .expiresAt(LocalDateTime.now().plusDays(1))
                 .build();
 
 

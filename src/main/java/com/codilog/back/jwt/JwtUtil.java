@@ -42,7 +42,7 @@ public class JwtUtil {
                 .subject(String.valueOf(id))
                 .claim("type", "refresh")
                 .issuedAt(now)
-                .expiration(new Date(now.getTime() + 1000L * 60 * 60 * 24 * 7)) // 만료시간 (7일)
+                .expiration(new Date(now.getTime() + 1000L * 60 * 60 * 24)) // 만료시간 (1일)
                 .signWith(key)
                 .compact();
     }
