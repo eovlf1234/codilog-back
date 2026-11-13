@@ -18,7 +18,7 @@ public class RecommendService {
     private static final String PROMPT_TEMPLATE = """
             현재 날씨는 %s이고,
             현재 온도는 %.1f도, 최고 %.1f도 최저 %.1f도야.
-            오늘의 코디를 추천해줘.
+            오늘의 코디를 한국어로 추천해줘.
             
             반드시 JSON 형식으로 응답해줘
             {
