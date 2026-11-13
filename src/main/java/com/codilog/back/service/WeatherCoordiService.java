@@ -22,19 +22,15 @@ public class WeatherCoordiService {
 
         try {
 
-            boolean testQuotaError = true;
-
-            if(testQuotaError) {
-                throw new GeminiQuotaExceededException();
-            }
-
             String raw = recommendService.getCoordi(weatherResponseDto);
 
             CoordiDTO coordi = parseCoordi(raw);
 
             weatherResponseDto.setCoordiDto(coordi);
+
         } catch (GeminiQuotaExceededException e) {
             weatherResponseDto.setCoordiMessage("AI  사용량을 초과했습니다.\n내일 다시 이용해 주세요.");
+
         } catch (Exception e) {
             throw new CustomException("날씨 정보를 불러오는데 실패하였습니다.");
         }
