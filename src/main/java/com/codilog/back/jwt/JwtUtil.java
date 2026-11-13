@@ -1,5 +1,6 @@
 package com.codilog.back.jwt;
 
+import com.codilog.back.config.TokenExpiration;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,12 +27,12 @@ public class JwtUtil {
         Date now = new Date();
 
         return Jwts.builder()
-                .subject(String.valueOf(id))                                           // JWT 안에 로그인 저장
+                .subject(String.valueOf(id))                                                    // JWT 안에 로그인 저장
                 .claim("type", "access")
-                .issuedAt(now)                                              // 발급 시간
-                .expiration(new Date(now.getTime() + 1000L * 60 * 60))      // 만료시간
-                .signWith(key)                                              // 비밀키로 서명
-                .compact();                                                 // JWT 문자열 생성
+                .issuedAt(now)                                                                  // 발급 시간
+                .expiration(Date.from(now.toInstant().plus(TokenExpiration.ACCESS_TOKEN)))      // 만료시간(15분)
+                .signWith(key)                                                                  // 비밀키로 서명
+                .compact();                                                                     // JWT 문자열 생성
     }
 
     public String createRefreshToken(Long id) {
@@ -42,7 +43,7 @@ public class JwtUtil {
                 .subject(String.valueOf(id))
                 .claim("type", "refresh")
                 .issuedAt(now)
-                .expiration(new Date(now.getTime() + 1000L * 60 * 60 * 24)) // 만료시간 (1일)
+                .expiration(Date.from(now.toInstant().plus(TokenExpiration.REFRESH_TOKEN))) // 만료시간 (7일)
                 .signWith(key)
                 .compact();
     }

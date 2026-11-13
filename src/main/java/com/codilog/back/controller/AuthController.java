@@ -1,5 +1,6 @@
 package com.codilog.back.controller;
 
+import com.codilog.back.config.TokenExpiration;
 import com.codilog.back.dto.*;
 import com.codilog.back.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,8 +33,8 @@ public class AuthController {
 
         LoginResponseDTO token = authService.login(req);
 
-        addCookie(response, "accessToken", token.getAccessToken(), 60 * 60);
-        addCookie(response, "refreshToken", token.getRefreshToken(), 60 * 60 * 24);
+        addCookie(response, "accessToken", token.getAccessToken(), TokenExpiration.ACCESS_TOKEN);
+        addCookie(response, "refreshToken", token.getRefreshToken(), TokenExpiration.REFRESH_TOKEN);
 
         return ResponseEntity.ok(new ApiResponse<>(true, "로그인 성공", null));
     }
@@ -45,7 +46,7 @@ public class AuthController {
 
         String accessToken = authService.refresh(refreshToken);
 
-        addCookie(response, "accessToken", accessToken, 60 * 60);
+        addCookie(response, "accessToken", accessToken, TokenExpiration.ACCESS_TOKEN);
 
         return ResponseEntity.ok(new ApiResponse<>(true, "토큰 재발급", null));
 
@@ -57,19 +58,19 @@ public class AuthController {
 
         authService.logout();
 
-        addCookie(response, "accessToken", null, 0);
-        addCookie(response, "refreshToken", null, 0);
+        addCookie(response, "accessToken", null, Duration.ZERO);
+        addCookie(response, "refreshToken", null, Duration.ZERO);
 
         return ResponseEntity.ok(new ApiResponse<>(true, "로그아웃 완료", null));
     }
 
     // 쿠키 유틸
-    private void addCookie(HttpServletResponse response, String name, String value, int maxAge) {
+    private void addCookie(HttpServletResponse response, String name, String value, Duration maxAge) {
         ResponseCookie cookie = ResponseCookie.from(name, value == null ? "" : value)
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .path("/")
-                .maxAge(Duration.ofSeconds(maxAge))
+                .maxAge(maxAge)
                 .sameSite(cookieSameSite)
                 .build();
 
