@@ -42,13 +42,6 @@ public class RecommendService {
         String prompt = PROMPT_TEMPLATE.formatted(weather, temp, maxTemp, minTemp);
 
         return callGemini(prompt);
-//        return """
-//                {
-//                    "top" : "맨투맨",
-//                    "bottom" : "청바지",
-//                    "shoes" : "스니커즈"
-//                }
-//                """;
     }
 
     // 제미나이

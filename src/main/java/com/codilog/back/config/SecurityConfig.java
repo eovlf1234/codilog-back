@@ -46,9 +46,12 @@ public class SecurityConfig {
                                 "/users/login",
                                 "/users/signup",
                                 "/users/nickname-exists",
-                                "/users/refresh"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+                                "/users/refresh",
+                                "/users/health"
+                        )
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated()
                 );
 
         return http.build();
