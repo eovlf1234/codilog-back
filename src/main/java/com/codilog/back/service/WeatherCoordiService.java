@@ -6,11 +6,13 @@ import com.codilog.back.dto.WeatherResponseDTO;
 import com.codilog.back.exception.CustomException;
 import com.codilog.back.exception.GeminiQuotaExceededException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class WeatherCoordiService {
     private final WeatherService weatherService;
     private final RecommendService recommendService;
@@ -32,6 +34,7 @@ public class WeatherCoordiService {
             weatherResponseDto.setCoordiMessage("AI  사용량을 초과했습니다.\n내일 다시 이용해 주세요.");
 
         } catch (Exception e) {
+            log.error("날씨 코디 추천 처리 실패", e);
             throw new CustomException("날씨 정보를 불러오는데 실패하였습니다.");
         }
 
