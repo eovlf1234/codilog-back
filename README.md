@@ -6,10 +6,10 @@ Spring Boot 기반 REST API를 통해 사용자 인증, 날씨 정보 조회, AI
 
 ## 🔗 서비스 및 프로젝트 링크
 
-- **Frontend:** https://codilog-front.pages.dev/
-- **Backend Server:** https://codilog-back.onrender.com
-- **Frontend Repository:** https://github.com/eovlf1234/codilog-front
-- **Backend Repository:** https://github.com/eovlf1234/codilog-back
+- **Frontend:** [https://codilog-front.pages.dev/](https://codilog-front.pages.dev/)
+- **Backend Server:** [https://codilog-back.onrender.com](https://codilog-back.onrender.com)
+- **Frontend Repository:** [https://github.com/eovlf1234/codilog-front](https://github.com/eovlf1234/codilog-front)
+- **Backend Repository:** [https://github.com/eovlf1234/codilog-back](https://github.com/eovlf1234/codilog-back)
 
 ## 🛠️ 기술 스택
 
@@ -42,8 +42,52 @@ Spring Boot 기반 REST API를 통해 사용자 인증, 날씨 정보 조회, AI
 | AI 코디 추천 | Gemini API를 활용한 날씨 기반 코디 추천 |
 | 게시글 관리 | 코디 게시글 등록, 조회, 수정 및 삭제 |
 | 좋아요 | 게시글 좋아요 등록 및 취소 |
-| 댓글 | 댓글 등록, 조회 및 삭제 |
+| 댓글 | 댓글 등록, 조회 및 관리 |
 | 이미지 업로드 | Cloudinary를 활용한 이미지 저장 |
+
+## 📡 API 명세
+
+**User & Auth**
+
+| Method | URL | 설명 |
+|---|---|---|
+| POST | `/users` | 회원가입 |
+| POST | `/users/login` | 로그인 |
+| POST | `/users/refresh` | Access Token 재발급 |
+| POST | `/users/logout` | 로그아웃 |
+| GET | `/users/health` | 서버 상태 확인 |
+| GET | `/users/nickname-exists` | 닉네임 중복 확인 |
+| GET | `/users/me` | 내 정보 조회 |
+| GET | `/users/me/nickname-exists` | 내 닉네임 중복 확인 |
+| PATCH | `/users/me` | 회원정보 수정 |
+| PATCH | `/users/me/password` | 비밀번호 변경 |
+| DELETE | `/users/me` | 회원 탈퇴 |
+
+**Weather**
+
+| Method | URL | 설명 |
+|---|---|---|
+| POST | `/weather` | 날씨 및 AI 코디 추천 조회 |
+
+**Coordi**
+
+| Method | URL | 설명 |
+|---|---|---|
+| POST | `/coordi` | 게시글 작성 |
+| GET | `/coordi` | 게시글 목록 조회 |
+| GET | `/coordi/my` | 내가 작성한 게시글 조회 |
+| GET | `/coordi/my/like` | 좋아요한 게시글 조회 |
+| GET | `/coordi/{coordiId}` | 수정할 게시글 조회 |
+| POST | `/coordi/{coordiId}/like` | 좋아요 등록 및 취소 |
+| PATCH | `/coordi/{coordiId}` | 게시글 수정 |
+| DELETE | `/coordi/{coordiId}` | 게시글 삭제 |
+
+**Comment**
+
+| Method | URL | 설명 |
+|---|---|---|
+| GET | `/coordi/{coordiId}/comment` | 댓글 목록 조회 |
+| POST | `/coordi/{coordiId}/comment` | 댓글 작성 |
 
 ## 🔐 인증 처리
 
@@ -64,7 +108,6 @@ TiDB Cloud를 데이터베이스로 사용하며 Spring Data JPA를 통해 데�
 
 ```bash
 git clone https://github.com/eovlf1234/codilog-back.git
-
 cd codilog-back
 ```
 
