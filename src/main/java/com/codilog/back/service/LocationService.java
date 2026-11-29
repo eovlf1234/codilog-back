@@ -1,7 +1,6 @@
 package com.codilog.back.service;
 
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -23,8 +22,9 @@ public class LocationService {
                 + "&format=json";
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("User-Agent", "codilog-app");
+        headers.set("User-Agent", "Codilog/1.0 (https://codilog-front.pages.dev)");
         headers.set("Accept-Language", "ko");
+        headers.set("Accept", "application/json");
 
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -33,6 +33,12 @@ public class LocationService {
                 restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
 
         try{
+            String body = response.getBody();
+
+            if(body == null || !body.stripLeading(). startsWith("{")) {
+                throw new RuntimeException("Nominatim에서 JSON이 아닌 응답을 반환했습니다.");
+            }
+
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response.getBody());
 
