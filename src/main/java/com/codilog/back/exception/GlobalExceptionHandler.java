@@ -1,12 +1,13 @@
 package com.codilog.back.exception;
 
 import com.codilog.back.dto.ApiResponse;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     // 커스텀 오류
@@ -19,6 +20,9 @@ public class GlobalExceptionHandler {
     // 서버 오류
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleException(Exception e) {
+
+        log.error("서버 오류 발생", e);
+
         return ResponseEntity.internalServerError()
                 .body(new ApiResponse<>(false, "서버 오류가 발생했습니다", null));
     }
