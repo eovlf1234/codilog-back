@@ -6,7 +6,7 @@ Spring Boot 기반 REST API를 통해 사용자 인증, 날씨 정보 조회, AI
 
 ## 🔗 서비스 및 프로젝트 링크
 
-- **Frontend:** [https://codilog-front.pages.dev/](https://codilog-front.pages.dev/)
+- **서비스:** [https://codilog-front.pages.dev/](https://codilog-front.pages.dev/)
 - **Backend Server:** [https://codilog-back.onrender.com](https://codilog-back.onrender.com)
 - **Frontend Repository:** [https://github.com/eovlf1234/codilog-front](https://github.com/eovlf1234/codilog-front)
 - **Backend Repository:** [https://github.com/eovlf1234/codilog-back](https://github.com/eovlf1234/codilog-back)
