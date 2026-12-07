@@ -35,9 +35,8 @@ public class WeatherCoordiService {
 
         } catch (Exception e) {
             log.error("날씨 코디 추천 처리 실패", e);
-            throw new CustomException("날씨 정보를 불러오는데 실패하였습니다.");
+//            throw new CustomException("날씨 정보를 불러오는데 실패하였습니다.");
         }
-
 
         return weatherResponseDto;
     }
